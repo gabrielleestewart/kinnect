@@ -136,14 +136,20 @@ export default function DogCard({
             || "Location not specified"}
         </p>
 
-        <a
-          href={pet.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs underline text-[#174D36]"
-        >
-          Listing from The nØkill Network
-        </a>
+        {pet.isAvailable === false ? (
+          <p className="text-sm font-semibold text-[#A62838]">
+            No longer listed
+          </p>
+        ) : (
+          <a
+            href={pet.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs underline text-[#174D36]"
+          >
+            Listing from The nØkill Network
+          </a>
+        )}
 
         {error && (
           <p role="alert" className="text-sm text-red-700">
