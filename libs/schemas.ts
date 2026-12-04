@@ -23,10 +23,16 @@ export const listItemBody = z.object({
 });
 
 export const profileUpdateBody = z.object({
-  display_name: z.string().trim().min(1).max(50).optional(),
-  avatar_url: z.string().url().nullable().optional(),
-  preferred_species: z.string().max(30).optional(),
-  preferred_size: z.string().max(30).nullable().optional(),
-  preferred_age: z.string().max(30).nullable().optional(),
+  display_name: z.string().trim().min(1).max(80).optional(),
+  avatar_url: z.string().max(500).nullable().optional(),
+  preferred_species: z.literal("dog").optional(),
+  preferred_size: z
+    .enum(["small", "medium", "large", "xlarge"])
+    .nullable()
+    .optional(),
+  preferred_age: z
+    .enum(["baby", "young", "adult", "senior"])
+    .nullable()
+    .optional(),
   preferred_breed: z.string().max(100).nullable().optional(),
 });

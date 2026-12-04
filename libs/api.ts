@@ -24,7 +24,7 @@ export async function requireUser() {
   const user = await getUser();
 
   if (!user) {
-    return { user: null, error: apiError("Sign in required", 401) };
+    return { user: null, error: apiError("Not signed in", 401) };
   }
 
   return { user, error: null };

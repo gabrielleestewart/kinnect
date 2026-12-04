@@ -34,7 +34,7 @@ Our API routes check who's signed in, so people can only read and change their o
 
 ## Running it locally
 
-You'll need Node 20 or newer, a Supabase project, and a nØkill Network API key (free at nokillnetwork.org/account/developer).
+You'll need Node 22 (run `nvm use` to match `.nvmrc`), a Supabase project, and a nØkill Network API key (free at nokillnetwork.org/account/developer).
 
 1. Install dependencies:
 
@@ -68,6 +68,15 @@ You'll need Node 20 or newer, a Supabase project, and a nØkill Network API key 
    Open http://localhost:3000.
 
 In Supabase, turn off email confirmation under Authentication so sign ups work right away, and make the `avatars` storage bucket public.
+
+## Running the tests
+
+```bash
+npm test                    # unit tests, nothing else needs to be running
+npm run test:integration    # needs npm run dev running in another terminal
+```
+
+The integration tests call the real nØkill API. To include the signed-in favorites and profile checks, add a test account's `TEST_EMAIL` and `TEST_PASSWORD` to `.env`.
 
 ## Deploying
 
