@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { nknFetch, NknError } from "@/libs/nkn";
+import { nknFetch } from "@/libs/nkn";
+import { apiError, nknErrorResponse } from "@/libs/api";
 
 export async function GET(request: NextRequest) {
   const species =
     request.nextUrl.searchParams.get("species");
 
   if (!species) {
-    return NextResponse.json(
-      { error: "Species is required" },
-      { status: 400 }
-    );
+    return apiError("Species is required", 400);
   }
 
   try {
@@ -19,15 +17,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(data);
   } catch (error) {
-    return NextResponse.json(
-      { error: "Unable to retrieve breeds" },
-      {
-        status:
-          error instanceof NknError &&
-          [400, 429].includes(error.status)
-            ? error.status
-            : 502,
-      }
-    );
+    return nknErrorResponse(error, "Unable to retrieve breeds");
   }
 }

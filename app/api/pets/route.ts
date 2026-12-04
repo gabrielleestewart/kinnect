@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { nknFetch, NknError } from "@/libs/nkn";
+import { nknFetch } from "@/libs/nkn";
+import { apiError, nknErrorResponse } from "@/libs/api";
 import type { PetResponse } from "@/libs/types";
 
 export async function GET(request: NextRequest) {
@@ -36,10 +37,7 @@ export async function GET(request: NextRequest) {
 
   if (params.has("zip") &&
       !/^\d{5}$/.test(params.get("zip")!)) {
-    return NextResponse.json(
-      { error: "Enter a valid ZIP code" },
-      { status: 400 }
-    );
+    return apiError("Enter a valid ZIP code", 400);
   }
 
   try {
@@ -50,15 +48,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(data);
   } catch (error) {
-    const status =
-      error instanceof NknError &&
-      [400, 429].includes(error.status)
-        ? error.status
-        : 502;
-
-    return NextResponse.json(
-      { error: "Unable to retrieve dogs" },
-      { status }
-    );
+    return nknErrorResponse(error, "Unable to retrieve dogs");
   }
 }
