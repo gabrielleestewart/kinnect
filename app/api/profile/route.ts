@@ -12,7 +12,7 @@ export async function GET() {
 
   const profile = await ensureProfile(user);
 
-  return NextResponse.json({ profile });
+  return NextResponse.json(profile);
 }
 
 export async function PUT(request: NextRequest) {
@@ -23,17 +23,24 @@ export async function PUT(request: NextRequest) {
     await request.json().catch(() => null)
   );
 
-  if (!body.success) {
-    return apiError("Invalid profile data", 400);
+  if (!body.success || !Object.keys(body.data).length) {
+    return apiError("Invalid profile information", 400);
+  }
+
+  if (
+    body.data.avatar_url &&
+    !body.data.avatar_url.startsWith(`${user.id}/`)
+  ) {
+    return apiError("Invalid avatar path", 400);
   }
 
   await ensureProfile(user);
 
-  const [profile] = await db
+  const [updated] = await db
     .update(profiles)
     .set(body.data)
     .where(eq(profiles.id, user.id))
     .returning();
 
-  return NextResponse.json({ profile });
+  return NextResponse.json(updated);
 }
