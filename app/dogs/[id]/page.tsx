@@ -62,36 +62,42 @@ export default function DogDetailsPage() {
   }, [id]);
 
   async function favorite() {
+    if (saving) return;
+
+    const next = !favorited;
+
+    setFavorited(next);
     setSaving(true);
+    setMessage("");
 
     try {
       const response = await fetch(
-        favorited ? `/api/favorites/${id}` : "/api/favorites",
+        next ? "/api/favorites" : `/api/favorites/${id}`,
         {
-          method: favorited ? "DELETE" : "POST",
+          method: next ? "POST" : "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
-          body: favorited
-            ? undefined
-            : JSON.stringify({ nkn_pet_id: Number(id) }),
+          body: next
+            ? JSON.stringify({ nkn_pet_id: Number(id) })
+            : undefined,
         }
       );
 
       if (response.status === 401) {
+        setFavorited(!next);
         router.push("/login");
         return;
       }
 
       if (response.ok) {
-        setFavorited(!favorited);
-        setMessage(
-          favorited ? "Favorite removed!" : "Dog saved!"
-        );
+        setMessage(next ? "Dog saved!" : "Favorite removed!");
       } else {
+        setFavorited(!next);
         setMessage("Unable to update favorites.");
       }
     } catch {
+      setFavorited(!next);
       setMessage("Unable to connect to the server.");
     } finally {
       setSaving(false);
@@ -278,14 +284,20 @@ export default function DogDetailsPage() {
               : "Create an adoption list"}
           </button>
 
-          <a
-            href={pet.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="primary-button w-full"
-          >
-            View original adoption listing
-          </a>
+          {pet.isAvailable === false ? (
+            <p className="text-sm font-semibold text-[#A62838]">
+              No longer listed
+            </p>
+          ) : (
+            <a
+              href={pet.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="primary-button w-full"
+            >
+              View original adoption listing
+            </a>
+          )}
 
           <p className="text-xs">
             Listing provided by The nØkill Network.
