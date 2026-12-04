@@ -50,12 +50,14 @@ You'll need Node 22 (run `nvm use` to match `.nvmrc`), a Supabase project, and a
 
    | Variable | Where to get it |
    | --- | --- |
-   | `DATABASE_URL` | Supabase, Connect, transaction pooler connection string |
+   | `DATABASE_URL` | Supabase, Connect, session pooler connection string (port 5432) |
    | `NEXT_PUBLIC_SUPABASE_URL` | Supabase, Project Settings, API |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase, Project Settings, API |
    | `NKN_API_KEY` | nØkill Network developer page |
 
    The nØkill key stays on the server. Never put it in a `NEXT_PUBLIC_` variable.
+
+   Use the session pooler (port 5432), not the transaction pooler (port 6543). With the transaction pooler, overlapping requests can hang.
 
 3. Set up the database. The tables come from `libs/db/schema.ts`. Then run `supabase/profiles-trigger.sql` in the Supabase SQL editor so every new account gets a profile row.
 
