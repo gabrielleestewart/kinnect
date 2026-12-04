@@ -34,55 +34,67 @@ Our API routes check who's signed in, so people can only read and change their o
 
 ## Running it locally
 
-You'll need Node 22 (run `nvm use` to match `.nvmrc`), a Supabase project, and a nØkill Network API key (free at nokillnetwork.org/account/developer).
+You need a Supabase project (free) and a nØkill Network API key (free at nokillnetwork.org/account/developer). The steps below set everything up in a few minutes.
 
-1. Install dependencies:
+### 1. Get the code and install it
 
-   ```bash
-   npm install
-   ```
+This downloads the project, switches to Node 22, and installs everything it needs. It also makes your own `.env` file from the template.
 
-2. Copy `.env.example` to `.env` and fill it in:
+```bash
+git clone https://github.com/gabrielleestewart/kinnect.git
+cd kinnect
+nvm install 22 && nvm use 22
+npm install
+cp .env.example .env
+```
 
-   ```bash
-   cp .env.example .env
-   ```
+### 2. Add your keys
 
-   | Variable | Where to get it |
-   | --- | --- |
-   | `DATABASE_URL` | Supabase, Connect, session pooler connection string (port 5432) |
-   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase, Project Settings, API |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase, Project Settings, API |
-   | `NKN_API_KEY` | nØkill Network developer page |
+Open `.env` in your editor and fill in each value. This is how the app connects to your database and to the dog data.
 
-   The nØkill key stays on the server. Never put it in a `NEXT_PUBLIC_` variable.
+| Variable | Where to get it |
+| --- | --- |
+| `DATABASE_URL` | Supabase, Connect, **session pooler** connection string (port 5432) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase, Project Settings, API |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase, Project Settings, API |
+| `NKN_API_KEY` | nØkill Network developer page |
+| `CRON_SECRET` | Any long random string. Make one with `openssl rand -hex 32` |
 
-   Use the session pooler (port 5432), not the transaction pooler (port 6543). With the transaction pooler, overlapping requests can hang.
+Use the session pooler (port 5432), not the transaction pooler (port 6543). With the transaction pooler, overlapping requests can hang. The nØkill key stays on the server, so never put it in a `NEXT_PUBLIC_` variable.
 
-3. Set up the database. The tables come from `libs/db/schema.ts`. Then run `supabase/profiles-trigger.sql` in the Supabase SQL editor so every new account gets a profile row.
+### 3. Create the tables and start the app
 
-4. Start the app:
+The first command builds our five tables in your Supabase project (only needed for a brand new project). The second starts the site.
 
-   ```bash
-   npm run dev
-   ```
+```bash
+npm run db:push
+npm run dev
+```
 
-   Open http://localhost:3000.
+Open http://localhost:3000.
 
-In Supabase, turn off email confirmation under Authentication so sign ups work right away, and make the `avatars` storage bucket public.
+### 4. One-time Supabase setup
+
+These three settings make sign up and profile photos work. You only do them once per Supabase project.
+
+- **Profiles:** in the SQL Editor, paste the contents of `supabase/profiles-trigger.sql` and run it. Every new account then gets a profile row.
+- **Sign up:** under Authentication, Sign In / Providers, Email, turn off **Confirm email** so new accounts work right away.
+- **Photos:** under Storage, make the `avatars` bucket public.
 
 ## Running the tests
 
+The unit tests check our validation and data code and need nothing else running. The integration tests call the real API routes, so start the site first (`npm run dev`) in one terminal, then run them in another.
+
 ```bash
-npm test                    # unit tests, nothing else needs to be running
-npm run test:integration    # needs npm run dev running in another terminal
+npm test
+npm run test:integration
 ```
 
-The integration tests call the real nØkill API. To include the signed-in favorites and profile checks, add a test account's `TEST_EMAIL` and `TEST_PASSWORD` to `.env`.
+The integration tests also call the real nØkill API. To include the signed-in tests, make a test account (Supabase, Authentication, Users, Add user, with Auto Confirm User checked) and add its `TEST_EMAIL` and `TEST_PASSWORD` to `.env`. The tests create and delete their own favorites and lists on that account.
 
 ## Deploying
 
-Kinnect runs on Vercel. Add all four environment variables from the table above in the Vercel project settings, or the build will fail.
+Kinnect runs on Vercel. In the Vercel project settings, add every variable from the table above (use the same session pooler `DATABASE_URL`) for Production, Preview, and Development, then redeploy. Then add your Vercel URL under Supabase, Authentication, URL Configuration so sign in works on the live site.
 
 ## Credits
 
