@@ -17,6 +17,8 @@ export function nknErrorResponse(
       ? error.status
       : 502;
 
+  console.error(message, error instanceof Error ? error.message : error);
+
   return apiError(message, status);
 }
 

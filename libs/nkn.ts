@@ -4,8 +4,8 @@ const BASE_URL =
   "https://www.nokillnetwork.org/api/v1";
 
 export class NknError extends Error {
-  constructor(public status: number) {
-    super(`External API returned ${status}`);
+  constructor(public status: number, detail = "") {
+    super(`External API returned ${status}${detail ? `: ${detail}` : ""}`);
   }
 }
 
@@ -35,7 +35,8 @@ export async function nknFetch<T>(
   });
 
   if (!response.ok) {
-    throw new NknError(response.status);
+    const detail = (await response.text().catch(() => "")).slice(0, 200);
+    throw new NknError(response.status, detail);
   }
 
   return response.json();

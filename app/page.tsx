@@ -63,6 +63,11 @@ export default function HomePage() {
             <h2 className="text-[#174D36]">
               Meet your potential new family
             </h2>
+
+            <p className="text-sm mt-1">
+              Showing dogs in North Carolina. Enter a ZIP code
+              above to search near you.
+            </p>
           </div>
 
           <Link href="/dogs" className="secondary-button">
