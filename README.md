@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kinnect
 
-## Getting Started
+Team Gabriennedy: Kennedy Cameron and Gabrielle Stewart. COMP 426, Fall 2026.
 
-First, run the development server:
+Kinnect is a pet adoption website that helps people find a dog that actually fits their life, then keep track of the ones they love. We're starting with dogs and building so that other animals can join later.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Every dog on Kinnect is a real, adoptable pet pulled from The nØkill Network. Each listing links back to the shelter or rescue it came from, because the goal is getting dogs into homes, not keeping you on our site.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What you can do
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Discover dogs.** Browse adoptable dogs with photos, breed, age, size, and location.
+2. **Search and filter.** Narrow by ZIP code, distance, breed, size, age, sex, and how they do with kids, dogs, or cats. If you've saved preferences, your filters start filled in.
+3. **Favorite dogs.** Heart a dog to save it to your account.
+4. **Build adoption lists.** Group dogs into lists like "Apartment friendly" or "Meet this weekend," add notes, and keep them private or share them with a link so your family can weigh in.
+5. **Make a profile.** Set a display name and photo, plus the kind of dog you're looking for.
+6. **Find shelters.** See nearby shelters and rescues with their contact info and how to adopt.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Favorites, adoption lists, and profiles need an account. Browsing dogs and shelters, and viewing a shared list, don't.
 
-## Learn More
+## How it's built
 
-To learn more about Next.js, take a look at the following resources:
+| Piece | What we used |
+| --- | --- |
+| Framework | Next.js (App Router) with TypeScript |
+| API | REST route handlers in `app/api` |
+| Database | Supabase Postgres, accessed with Drizzle ORM |
+| Auth and storage | Supabase Auth (email and password) and Supabase Storage |
+| Dog data | The nØkill Network API (read only, called from the server) |
+| Hosting | Vercel |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The database has five tables: `profiles`, `saved_pets`, `favorites`, `adoption_lists`, and `adoption_list_items`. `favorites` and `adoption_list_items` are the many-to-many links between users, lists, and dogs. The full schema and endpoint list are in our Schema and API Documentation.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Our API routes check who's signed in, so people can only read and change their own favorites, lists, and profile. Shared lists are readable by anyone with the link.
 
-## Deploy on Vercel
+## Running it locally
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+You'll need Node 20 or newer, a Supabase project, and a nØkill Network API key (free at nokillnetwork.org/account/developer).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env` and fill it in:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   | Variable | Where to get it |
+   | --- | --- |
+   | `DATABASE_URL` | Supabase, Connect, transaction pooler connection string |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase, Project Settings, API |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase, Project Settings, API |
+   | `NKN_API_KEY` | nØkill Network developer page |
+
+   The nØkill key stays on the server. Never put it in a `NEXT_PUBLIC_` variable.
+
+3. Set up the database. The tables come from `libs/db/schema.ts`. Then run `supabase/profiles-trigger.sql` in the Supabase SQL editor so every new account gets a profile row.
+
+4. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open http://localhost:3000.
+
+In Supabase, turn off email confirmation under Authentication so sign ups work right away, and make the `avatars` storage bucket public.
+
+## Deploying
+
+Kinnect runs on Vercel. Add all four environment variables from the table above in the Vercel project settings, or the build will fail.
+
+## Credits
+
+Dog and shelter data comes from [The nØkill Network](https://www.nokillnetwork.org). Every listing links back to its original page.
