@@ -30,7 +30,24 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  const path = request.nextUrl.pathname;
+  const needsLogin = ["/favorites", "/lists", "/profile"].some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+  );
+
+  if (needsLogin && !data?.claims) {
+    const redirect = NextResponse.redirect(
+      new URL("/login", request.url)
+    );
+
+    response.cookies.getAll().forEach((cookie) => {
+      redirect.cookies.set(cookie);
+    });
+
+    return redirect;
+  }
 
   return response;
 }

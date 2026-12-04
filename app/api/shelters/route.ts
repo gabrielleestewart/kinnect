@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { nknFetch, NknError } from "@/libs/nkn";
+import { nknFetch } from "@/libs/nkn";
+import { nknErrorResponse } from "@/libs/api";
 
 export async function GET(request: NextRequest) {
   const incoming = request.nextUrl.searchParams;
@@ -25,15 +26,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(data);
   } catch (error) {
-    return NextResponse.json(
-      { error: "Unable to retrieve shelters" },
-      {
-        status:
-          error instanceof NknError &&
-          [400, 429].includes(error.status)
-            ? error.status
-            : 502,
-      }
-    );
+    return nknErrorResponse(error, "Unable to retrieve shelters");
   }
 }
