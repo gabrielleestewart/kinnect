@@ -45,7 +45,7 @@ export default function SignupPage() {
       return;
     }
 
-    router.push("/profile");
+    router.push("/");
     router.refresh();
   }
 
