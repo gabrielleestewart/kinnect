@@ -159,11 +159,6 @@ const [filters, setFilters] = useState<Filters>(() => {
               Use my preferences
             </button>
           </div>
-
-          <p>
-            {loading ? "Searching..." :
-              `${pets.length} dogs on this page`}
-          </p>
         </div>
 
         <div className="flex gap-2 flex-wrap mb-6">
