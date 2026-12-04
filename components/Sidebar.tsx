@@ -40,12 +40,19 @@ export default function FilterSidebar({
   const [draft, setDraft] = useState(filters);
   const [breeds, setBreeds] = useState<string[]>([]);
 
-  useEffect(() => {
-    fetch("/api/breeds?species=dog")
-      .then((res) => res.json())
-      .then((data) => setBreeds(data.breeds || []))
-      .catch(() => {});
-  }, []);
+useEffect(() => {
+  fetch("/api/breeds?species=dog")
+    .then((res) => res.json())
+    .then((data) => {
+      const breedNames = (data.breeds || []).map(
+        (item: { breed: string; listed: number }) =>
+          item.breed
+      );
+
+      setBreeds(breedNames);
+    })
+    .catch(console.error);
+}, []);
 
   function update(key: string, value: string) {
     setDraft((previous) => ({
