@@ -1,0 +1,102 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  PawPrint,
+  Heart,
+  User,
+  Snowflake,
+} from "lucide-react";
+
+import { createClient } from "@/libs/supabase/client";
+
+export default function Navbar() {
+  const router = useRouter();
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+
+    supabase.auth.getUser().then(({ data }) => {
+      setSignedIn(Boolean(data.user));
+    });
+
+    const { data } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setSignedIn(Boolean(session?.user));
+      }
+    );
+
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  async function logout() {
+    const supabase = createClient();
+
+    await supabase.auth.signOut();
+
+    router.push("/");
+    router.refresh();
+  }
+
+  return (
+    <header>
+      <div className="bg-[#A62838] text-white py-2 px-3
+                      flex justify-center items-center gap-2 text-sm">
+        <Snowflake size={16} />
+        Give the gift of a forever home this holiday season
+        <Snowflake size={16} />
+      </div>
+
+      <nav className="bg-[#174D36] text-white
+                      px-[5%] py-5 flex flex-wrap
+                      items-center justify-between gap-5">
+
+        <Link href="/" className="flex items-center gap-2">
+          <PawPrint size={35} />
+          <span className="font-serif font-bold text-4xl">
+            kinnect.
+          </span>
+        </Link>
+
+        <div className="flex items-center flex-wrap gap-5">
+          <Link href="/dogs">Find a dog</Link>
+          <Link href="/shelters">Find a shelter</Link>
+
+          {signedIn && (
+            <Link href="/lists">My lists</Link>
+          )}
+        </div>
+
+        <div className="flex items-center gap-4">
+          {signedIn ? (
+            <>
+              <Link href="/favorites" aria-label="Favorites">
+                <Heart />
+              </Link>
+
+              <Link href="/profile" aria-label="Profile">
+                <User />
+              </Link>
+
+              <button onClick={logout}>Sign out</button>
+            </>
+          ) : (
+            <>
+              <Link href="/login">Sign in</Link>
+              <Link
+                href="/signup"
+                className="bg-[#FFF8EE] text-[#174D36]
+                           rounded-full px-5 py-3 font-semibold"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
+        </div>
+      </nav>
+    </header>
+  );
+}
