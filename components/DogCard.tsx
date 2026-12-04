@@ -29,26 +29,32 @@ export default function DogCard({
   const [error, setError] = useState("");
 
   async function toggleFavorite() {
+    if (loading) return;
+
+    const next = !favorited;
+
+    setFavorited(next);
     setLoading(true);
     setError("");
 
     try {
       const response = await fetch(
-        favorited
-          ? `/api/favorites/${pet.id}`
-          : "/api/favorites",
+        next
+          ? "/api/favorites"
+          : `/api/favorites/${pet.id}`,
         {
-          method: favorited ? "DELETE" : "POST",
+          method: next ? "POST" : "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
-          body: favorited
-            ? undefined
-            : JSON.stringify({ nkn_pet_id: pet.id }),
+          body: next
+            ? JSON.stringify({ nkn_pet_id: pet.id })
+            : undefined,
         }
       );
 
       if (response.status === 401) {
+        setFavorited(!next);
         router.push("/login");
         return;
       }
@@ -57,10 +63,9 @@ export default function DogCard({
         throw new Error("Unable to update favorite");
       }
 
-      if (favorited) onRemove?.();
-
-      setFavorited(!favorited);
+      if (!next) onRemove?.();
     } catch {
+      setFavorited(!next);
       setError("Could not update your favorites.");
     } finally {
       setLoading(false);
@@ -89,6 +94,7 @@ export default function DogCard({
         {showFavorite && (
           <button
             disabled={loading}
+            aria-busy={loading}
             onClick={toggleFavorite}
             aria-label={
               favorited
@@ -97,7 +103,8 @@ export default function DogCard({
             }
             aria-pressed={favorited}
             className="absolute top-3 right-3 bg-white
-                       rounded-full p-3 shadow-md"
+                       rounded-full p-3 shadow-md
+                       disabled:opacity-70"
           >
             <Heart
               size={23}
