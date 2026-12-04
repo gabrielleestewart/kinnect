@@ -16,3 +16,10 @@ export function savedToPet(saved: SavedPet): Pet {
     isAvailable: saved.is_available,
   };
 }
+
+export const UNNAMED_DOG = "Unnamed dog";
+
+export function withName(pet: Pet): Pet {
+  const name = typeof pet.name === "string" ? pet.name.trim() : "";
+  return { ...pet, name: name || UNNAMED_DOG };
+}
