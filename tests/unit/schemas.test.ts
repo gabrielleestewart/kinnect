@@ -5,6 +5,7 @@ import {
   listCreateBody,
   listUpdateBody,
   listItemBody,
+  listId,
   profileUpdateBody,
 } from "../../libs/schemas.ts";
 
@@ -53,12 +54,24 @@ describe("listItemBody", () => {
     );
   });
 
-  test("rejects a note over 300 characters", () => {
+  test("rejects a note over 1000 characters", () => {
     assert.ok(
-      !listItemBody.safeParse({ nkn_pet_id: 12, note: "a".repeat(301) })
+      !listItemBody.safeParse({ nkn_pet_id: 12, note: "a".repeat(1001) })
         .success
     );
   });
+});
+
+describe("listId", () => {
+  test("accepts a UUID", () => {
+    assert.ok(listId.safeParse("11111111-1111-4111-8111-111111111111").success);
+  });
+
+  for (const bad of ["abc", "123", "", "shared"]) {
+    test(`rejects ${JSON.stringify(bad)}`, () => {
+      assert.ok(!listId.safeParse(bad).success);
+    });
+  }
 });
 
 describe("profileUpdateBody", () => {

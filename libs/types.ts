@@ -13,6 +13,7 @@ export type Pet = {
   photos?: string[];
   url: string;
   postedAt?: string;
+  isAvailable?: boolean;
 };
 
 export type PetResponse = {

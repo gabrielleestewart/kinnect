@@ -3,8 +3,10 @@ import { db } from "@/libs/db";
 import { savedPets } from "@/libs/db/schema";
 import { nknFetch, NknError } from "@/libs/nkn";
 import type { Pet } from "@/libs/types";
+import { withName } from "@/libs/pet-utils";
 
-export async function upsertSavedPet(pet: Pet) {
+export async function upsertSavedPet(input: Pet) {
+  const pet = withName(input);
   const values = {
     nkn_pet_id: pet.id,
     name: pet.name,

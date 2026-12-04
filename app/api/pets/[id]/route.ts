@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { nknFetch } from "@/libs/nkn";
 import { apiError, nknErrorResponse } from "@/libs/api";
 import { Pet } from "@/libs/types";
+import { withName } from "@/libs/pet-utils";
 
 export async function GET(
   request: Request,
@@ -20,7 +21,7 @@ export async function GET(
       return apiError("Pet is not available for adoption", 404);
     }
 
-    return NextResponse.json(pet);
+    return NextResponse.json(withName(pet));
   } catch (error) {
     return nknErrorResponse(
       error,
