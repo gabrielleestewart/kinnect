@@ -53,7 +53,6 @@ useEffect(() => {
     })
     .catch(console.error);
 }, []);
-
   function update(key: string, value: string) {
     setDraft((previous) => ({
       ...previous,
