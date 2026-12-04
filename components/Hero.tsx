@@ -75,7 +75,7 @@ export default function Hero() {
                         max-w-md mx-auto rotate-2">
 
           <img
-            src="/christmas-dog.jpg"
+            src="/christmas_dog.png"
             alt="Dog celebrating the holiday season"
             className="w-full aspect-[4/5]
                        object-cover rounded-[24px]"

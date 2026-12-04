@@ -16,7 +16,7 @@ export default function HomePage() {
   useEffect(() => {
     async function loadDogs() {
       try {
-        const response = await fetch("/api/pets?limit=8");
+        const response = await fetch("/api/pets?state=NC&limit=8");
 
         if (!response.ok) {
           throw new Error("Unable to retrieve dogs");
