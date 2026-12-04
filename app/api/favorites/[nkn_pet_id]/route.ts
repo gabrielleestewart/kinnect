@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/libs/db";
 import { favorites, savedPets } from "@/libs/db/schema";
@@ -12,33 +11,27 @@ export async function DELETE(
   if (error) return error;
 
   const { nkn_pet_id } = await context.params;
+  const id = Number(nkn_pet_id);
 
-  if (!/^\d+$/.test(nkn_pet_id)) {
+  if (!Number.isInteger(id) || id <= 0) {
     return apiError("Invalid pet ID", 400);
   }
 
-  const [savedPet] = await db
-    .select({ id: savedPets.id })
+  const [pet] = await db
+    .select()
     .from(savedPets)
-    .where(eq(savedPets.nkn_pet_id, Number(nkn_pet_id)));
+    .where(eq(savedPets.nkn_pet_id, id));
 
-  if (!savedPet) {
-    return apiError("Favorite not found", 404);
+  if (pet) {
+    await db
+      .delete(favorites)
+      .where(
+        and(
+          eq(favorites.user_id, user.id),
+          eq(favorites.saved_pet_id, pet.id)
+        )
+      );
   }
 
-  const deleted = await db
-    .delete(favorites)
-    .where(
-      and(
-        eq(favorites.user_id, user.id),
-        eq(favorites.saved_pet_id, savedPet.id)
-      )
-    )
-    .returning();
-
-  if (!deleted.length) {
-    return apiError("Favorite not found", 404);
-  }
-
-  return NextResponse.json({ success: true });
+  return new Response(null, { status: 204 });
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/libs/db";
 import { savedPets } from "@/libs/db/schema";
+import { nknFetch, NknError } from "@/libs/nkn";
 import type { Pet } from "@/libs/types";
 
 export async function upsertSavedPet(pet: Pet) {
@@ -30,4 +31,17 @@ export async function upsertSavedPet(pet: Pet) {
     .returning();
 
   return row;
+}
+
+export async function savePet(nknId: number) {
+  const pet = await nknFetch<Pet>(`pets/${nknId}`);
+
+  if (
+    pet.species !== "dog" ||
+    (pet.section && pet.section !== "adoption")
+  ) {
+    throw new NknError(404);
+  }
+
+  return upsertSavedPet(pet);
 }
