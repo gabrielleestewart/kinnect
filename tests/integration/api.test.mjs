@@ -1,24 +1,14 @@
 import test, { describe, before, after } from "node:test";
 import assert from "node:assert/strict";
-
-try {
-  process.loadEnvFile(".env");
-} catch {}
-
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const ZIP = process.env.TEST_ZIP ?? "20011";
-
-async function request(path, init = {}) {
-  const res = await fetch(BASE + path, { redirect: "manual", ...init });
-  const text = await res.text();
-
-  let body = null;
-  try {
-    body = JSON.parse(text);
-  } catch {}
-
-  return { res, body };
-}
+import {
+  ZIP,
+  hasLogin,
+  request,
+  jsonInit,
+  signIn,
+  withCookie,
+  firstPetId,
+} from "./helpers.mjs";
 
 describe("server", () => {
   test("home page loads", async () => {
@@ -86,10 +76,8 @@ describe("public dog data", () => {
 });
 
 describe("signed-out access", () => {
-  const json = {
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nkn_pet_id: 1 }),
-  };
+  const json = jsonInit("POST", { nkn_pet_id: 1 });
+  const listId = "11111111-1111-4111-8111-111111111111";
 
   for (const [method, path] of [
     ["GET", "/api/profile"],
@@ -97,11 +85,20 @@ describe("signed-out access", () => {
     ["GET", "/api/favorites"],
     ["POST", "/api/favorites"],
     ["DELETE", "/api/favorites/1"],
+    ["GET", "/api/lists"],
+    ["POST", "/api/lists"],
+    ["GET", `/api/lists/${listId}`],
+    ["PATCH", `/api/lists/${listId}`],
+    ["DELETE", `/api/lists/${listId}`],
+    ["POST", `/api/lists/${listId}/items`],
+    ["DELETE", `/api/lists/${listId}/items/1`],
   ]) {
     test(`${method} ${path} returns 401`, async () => {
       const { res, body } = await request(path, {
         method,
-        ...(method === "GET" || method === "DELETE" ? {} : json),
+        ...(method === "GET" || method === "DELETE"
+          ? {}
+          : { headers: json.headers, body: json.body }),
       });
 
       assert.equal(res.status, 401);
@@ -118,58 +115,13 @@ describe("signed-out access", () => {
   }
 });
 
-const hasLogin = process.env.TEST_EMAIL && process.env.TEST_PASSWORD;
-
 describe("signed-in favorites and profile", { skip: !hasLogin }, () => {
-  let cookie = "";
+  let authed;
   let petId;
 
-  const authed = (path, init = {}) =>
-    request(path, {
-      ...init,
-      headers: { ...init.headers, Cookie: cookie },
-    });
-
-  const jsonInit = (method, data) => ({
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-
   before(async () => {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-    const login = await fetch(
-      `${supabaseUrl}/auth/v1/token?grant_type=password`,
-      {
-        method: "POST",
-        headers: { apikey: key, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: process.env.TEST_EMAIL,
-          password: process.env.TEST_PASSWORD,
-        }),
-      }
-    );
-
-    assert.equal(login.status, 200, "test account could not sign in");
-
-    const session = await login.json();
-    const name = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
-    const value =
-      "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url");
-
-    const chunks = value.match(/.{1,3180}/g);
-
-    cookie =
-      chunks.length === 1
-        ? `${name}=${value}`
-        : chunks.map((c, i) => `${name}.${i}=${c}`).join("; ");
-
-    const { body } = await request(
-      `/api/pets?zip=${ZIP}&radius=50&limit=1`
-    );
-    petId = body.pets[0].id;
+    authed = withCookie(await signIn());
+    petId = await firstPetId();
   });
 
   after(async () => {

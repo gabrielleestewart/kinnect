@@ -19,6 +19,14 @@ const saved = {
 };
 
 describe("savedToPet", () => {
+  test("keeps track of whether the dog is still listed", () => {
+    assert.equal(savedToPet(saved).isAvailable, true);
+    assert.equal(
+      savedToPet({ ...saved, is_available: false }).isAvailable,
+      false
+    );
+  });
+
   test("uses the nØkill ID as the pet ID", () => {
     assert.equal(savedToPet(saved).id, 2206462);
   });

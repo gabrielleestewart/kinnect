@@ -13,5 +13,6 @@ export function savedToPet(saved: SavedPet): Pet {
     state: saved.state,
     photos: saved.photo_url ? [saved.photo_url] : [],
     url: saved.source_url,
+    isAvailable: saved.is_available,
   };
 }
