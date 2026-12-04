@@ -1,6 +1,6 @@
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
-import { savedToPet } from "../../libs/pet-utils.ts";
+import { savedToPet, withName, UNNAMED_DOG } from "../../libs/pet-utils.ts";
 
 const saved = {
   id: "11111111-1111-1111-1111-111111111111",
@@ -41,5 +41,19 @@ describe("savedToPet", () => {
 
   test("points the listing link at the original page", () => {
     assert.equal(savedToPet(saved).url, saved.source_url);
+  });
+});
+
+
+describe("withName", () => {
+  const pet = { id: 1, name: "Knight", species: "dog", url: "https://x.org/1" };
+
+  test("keeps a real name", () => {
+    assert.equal(withName(pet).name, "Knight");
+  });
+
+  test("gives a placeholder when the name is missing", () => {
+    assert.equal(withName({ ...pet, name: null as unknown as string }).name, UNNAMED_DOG);
+    assert.equal(withName({ ...pet, name: "   " }).name, UNNAMED_DOG);
   });
 });
