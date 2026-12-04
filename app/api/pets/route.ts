@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { nknFetch } from "@/libs/nkn";
 import { apiError, nknErrorResponse } from "@/libs/api";
 import type { PetResponse } from "@/libs/types";
+import { withName } from "@/libs/pet-utils";
 
 export async function GET(request: NextRequest) {
   const incoming = request.nextUrl.searchParams;
@@ -46,7 +47,10 @@ export async function GET(request: NextRequest) {
       params
     );
 
-    return NextResponse.json(data);
+    return NextResponse.json({
+      ...data,
+      pets: data.pets.map(withName),
+    });
   } catch (error) {
     return nknErrorResponse(error, "Unable to retrieve dogs");
   }

@@ -13,5 +13,13 @@ export function savedToPet(saved: SavedPet): Pet {
     state: saved.state,
     photos: saved.photo_url ? [saved.photo_url] : [],
     url: saved.source_url,
+    isAvailable: saved.is_available,
   };
+}
+
+export const UNNAMED_DOG = "Unnamed dog";
+
+export function withName(pet: Pet): Pet {
+  const name = typeof pet.name === "string" ? pet.name.trim() : "";
+  return { ...pet, name: name || UNNAMED_DOG };
 }
