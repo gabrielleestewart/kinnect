@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/libs/db";
 import { favorites, savedPets } from "@/libs/db/schema";
 import { apiError, nknErrorResponse, requireUser } from "@/libs/api";
@@ -15,12 +15,7 @@ export async function GET() {
     .select({ pet: savedPets })
     .from(favorites)
     .innerJoin(savedPets, eq(favorites.saved_pet_id, savedPets.id))
-    .where(
-      and(
-        eq(favorites.user_id, user.id),
-        eq(savedPets.is_available, true)
-      )
-    )
+    .where(eq(favorites.user_id, user.id))
     .orderBy(desc(favorites.created_at));
 
   return NextResponse.json({
