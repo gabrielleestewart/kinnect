@@ -29,6 +29,27 @@ import {
 const PAGE_SIZE = 24;
 const AGE_FETCH_PAGES = 15;
 
+function DogGridSkeleton() {
+  return (
+    <div
+      className="dog-grid"
+      role="status"
+      aria-label="Finding adoptable dogs"
+    >
+      {Array.from({ length: 8 }, (_, index) => (
+        <div key={index} className="dog-card" aria-hidden="true">
+          <div className="dog-image skeleton" />
+          <div className="p-4 space-y-3">
+            <div className="skeleton skeleton-line w-3/4" />
+            <div className="skeleton skeleton-line w-1/2" />
+            <div className="skeleton skeleton-line w-2/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function DogsContent() {
   const searchParams = useSearchParams();
 
@@ -298,7 +319,7 @@ const [filters, setFilters] = useState<Filters>(() => {
         )}
 
         {loading ? (
-          <p>Finding adoptable dogs...</p>
+          <DogGridSkeleton />
         ) : error ? (
           <p role="alert">{error}</p>
         ) : (
@@ -345,7 +366,7 @@ const [filters, setFilters] = useState<Filters>(() => {
 
 export default function DogsPage() {
   return (
-    <Suspense fallback={<p>Loading dogs...</p>}>
+    <Suspense fallback={<DogGridSkeleton />}>
       <DogsContent />
     </Suspense>
   );
