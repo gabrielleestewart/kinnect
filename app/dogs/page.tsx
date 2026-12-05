@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useRef,
   useState,
   Suspense,
 } from "react";
@@ -19,6 +20,14 @@ import {
   SavedPet,
   Profile,
 } from "@/libs/types";
+import {
+  AGE_RANGE_LABELS,
+  AgeBucket,
+  getAgeBucket,
+} from "@/libs/description-facts";
+
+const PAGE_SIZE = 24;
+const AGE_FETCH_PAGES = 15;
 
 function DogsContent() {
   const searchParams = useSearchParams();
@@ -41,6 +50,11 @@ const [filters, setFilters] = useState<Filters>(() => {
   const [loading, setLoading] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [error, setError] = useState("");
+  const [hasMore, setHasMore] = useState(false);
+  const [matchCount, setMatchCount] = useState<number | null>(null);
+  const ageCache = useRef<{ key: string; matches: Pet[] } | null>(
+    null
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -49,19 +63,94 @@ const [filters, setFilters] = useState<Filters>(() => {
       setLoading(true);
       setError("");
 
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "24",
+      const { age: ageFilter, ageUnknown, ...apiFilters } = filters;
+
+      const baseParams = new URLSearchParams();
+
+      Object.entries(apiFilters).forEach(([key, value]) => {
+        if (value) baseParams.set(key, value);
       });
 
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value) params.set(key, value);
-      });
-
-      if (!params.has("zip") && !params.has("state")) {
-     params.set("state", "NC");
+      if (!baseParams.has("zip") && !baseParams.has("state")) {
+        baseParams.set("state", "NC");
       }
+
       try {
+        if (ageFilter) {
+          // The API rarely stores an age, so fetch a larger set and
+          // filter by stated age or the age found in the description.
+          const key = baseParams.toString() + ageFilter + ageUnknown;
+          let matches = ageCache.current?.key === key
+            ? ageCache.current.matches
+            : null;
+
+          if (!matches) {
+            const loadPage = async (number: number) => {
+              const params = new URLSearchParams(baseParams);
+              params.set("limit", "40");
+              params.set("page", String(number));
+
+              const response = await fetch(
+                `/api/pets?${params}`,
+                { signal: controller.signal }
+              );
+
+              if (!response.ok) {
+                throw new Error("Failed to load dogs");
+              }
+
+              return (await response.json()) as {
+                pets: Pet[];
+                total?: number | null;
+              };
+            };
+
+            const first = await loadPage(1);
+            const totalPages = Math.min(
+              AGE_FETCH_PAGES,
+              first.total
+                ? Math.ceil(first.total / 40)
+                : first.pets.length === 40
+                  ? AGE_FETCH_PAGES
+                  : 1
+            );
+
+            const rest = await Promise.all(
+              Array.from(
+                { length: Math.max(0, totalPages - 1) },
+                (_, index) => loadPage(index + 2)
+              )
+            );
+
+            const everyone = [first, ...rest].flatMap(
+              (result) => result.pets
+            );
+
+            matches = everyone.filter(
+              (pet) => {
+                const bucket = getAgeBucket(pet);
+                return (
+                  bucket === ageFilter ||
+                  (ageUnknown === "true" && bucket === null)
+                );
+              }
+            );
+
+            ageCache.current = { key, matches };
+          }
+
+          setMatchCount(matches.length);
+          setHasMore(page * PAGE_SIZE < matches.length);
+          setPets(
+            matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+          );
+          return;
+        }
+
+        const params = new URLSearchParams(baseParams);
+        params.set("page", String(page));
+        params.set("limit", String(PAGE_SIZE));
+
         const response = await fetch(
           `/api/pets?${params}`,
           { signal: controller.signal }
@@ -72,6 +161,8 @@ const [filters, setFilters] = useState<Filters>(() => {
         }
 
         const data = await response.json();
+        setMatchCount(null);
+        setHasMore(data.pets.length === PAGE_SIZE);
         setPets(data.pets);
       } catch {
         if (!controller.signal.aborted) {
@@ -163,25 +254,48 @@ const [filters, setFilters] = useState<Filters>(() => {
 
         <div className="flex gap-2 flex-wrap mb-6">
           {Object.entries(filters)
-            .filter(([, value]) => value)
+            .filter(([key, value]) => value && key !== "ageUnknown")
             .map(([key, value]) => (
               <button
                 key={key}
-                className="bg-[#E2EDE4] rounded-full
-                           px-4 py-2 text-sm capitalize"
+                className={`bg-[#E2EDE4] rounded-full
+                           px-4 py-2 text-sm ${
+                             key === "age"
+                               ? "normal-case"
+                               : "capitalize"
+                           }`}
                 onClick={() => {
                   setFilters((old) => ({
                     ...old,
                     [key]: "",
+                    ...(key === "age" ? { ageUnknown: "" } : {}),
                   }));
 
                   setPage(1);
                 }}
               >
-                {key}: {value} ×
+                {key}:{" "}
+                {key === "age"
+                  ? (AGE_RANGE_LABELS[value as AgeBucket] ?? value) +
+                    (filters.ageUnknown === "true" ? " + no age listed" : "")
+                  : value}{" "}
+                ×
               </button>
             ))}
         </div>
+
+        <p className="text-sm mb-6">
+          About half of listings include an age. Ages marked with ~
+          are estimated from the dog&apos;s description, and the rest
+          can be shown with &quot;Also show dogs with no age listed.&quot;
+        </p>
+
+        {matchCount !== null && !loading && (
+          <p className="font-semibold mb-4">
+            {matchCount} {matchCount === 1 ? "dog matches" : "dogs match"}{" "}
+            that age filter
+          </p>
+        )}
 
         {loading ? (
           <p>Finding adoptable dogs...</p>
@@ -206,7 +320,7 @@ const [filters, setFilters] = useState<Filters>(() => {
 
           <button
             className="primary-button"
-            disabled={pets.length < 24 || loading}
+            disabled={!hasMore || loading}
             onClick={() => setPage(page + 1)}
           >
             Next
