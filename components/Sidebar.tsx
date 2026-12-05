@@ -1,5 +1,6 @@
 "use client";
 
+import { AGE_RANGE_LABELS, AgeBucket } from "@/libs/description-facts";
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 
@@ -13,7 +14,7 @@ const fields = [
   },
   {
     key: "age",
-    label: "Age",
+    label: "Age range",
     options: ["baby", "young", "adult", "senior"],
   },
   {
@@ -153,10 +154,34 @@ useEffect(() => {
 
                 {field.options.map((option) => (
                   <option key={option} value={option}>
-                    {option}
+                    {field.key === "age"
+                      ? AGE_RANGE_LABELS[option as AgeBucket]
+                      : option}
                   </option>
                 ))}
               </select>
+
+              {field.key === "age" && (
+                <>
+                  <p className="text-sm mt-1">
+                    Includes ages estimated from descriptions (~).
+                  </p>
+                  <label className="flex items-center gap-3 mt-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={draft.ageUnknown === "true"}
+                      disabled={!draft.age}
+                      onChange={(e) =>
+                        update(
+                          "ageUnknown",
+                          e.target.checked ? "true" : ""
+                        )
+                      }
+                    />
+                    Also show dogs with no age listed
+                  </label>
+                </>
+              )}
             </div>
           ))}
 

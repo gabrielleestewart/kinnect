@@ -28,8 +28,8 @@ export default function Hero() {
 
       <div className="max-w-xl">
         <p className="text-[#A62838] font-semibold
-                      tracking-[0.2em] text-sm mb-5">
-          HOME FOR THE HOLIDAYS
+                      tracking-[0.15em] text-lg md:text-xl mb-5">
+          BRING THEM HOME FOR THE HOLIDAYS
         </p>
 
         <h1 className="text-[#174D36] text-5xl
@@ -37,13 +37,14 @@ export default function Hero() {
           Their Christmas wish is a home.
         </h1>
 
-        <p className="text-lg mb-8">
+        <p className="text-2xl leading-9 mb-8">
           Find your new best friend and give a dog
           the gift of a loving forever home.
         </p>
 
         <form onSubmit={search} className="space-y-4">
           <input
+            className="hero-field"
             placeholder="Enter ZIP code"
             aria-label="ZIP code"
             pattern="[0-9]{5}"
@@ -52,6 +53,7 @@ export default function Hero() {
           />
 
           <select
+            className="adoption-select w-full"
             aria-label="Dog size"
             value={size}
             onChange={(e) => setSize(e.target.value)}
@@ -63,8 +65,8 @@ export default function Hero() {
             <option value="xlarge">Extra large</option>
           </select>
 
-          <button className="red-button w-full">
-            <Search size={20} />
+          <button className="red-button w-full text-xl py-5">
+            <Search size={24} />
             Find my new best friend
           </button>
         </form>
@@ -74,12 +76,14 @@ export default function Hero() {
         <div className="bg-[#174D36] rounded-[32px] p-4
                         max-w-md mx-auto rotate-2">
 
-          <img
-            src="/christmas_dog.jpg"
-            alt="Dog celebrating the holiday season"
-            className="w-full aspect-[4/5]
-                       object-cover rounded-[24px]"
-          />
+          <div className="aspect-[4/5] overflow-hidden rounded-[24px]">
+            <img
+              src="/christmas_dog.jpg"
+              alt="Dog celebrating the holiday season"
+              className="w-full h-full object-cover
+                         scale-[1.4] origin-[40%_18%]"
+            />
+          </div>
 
           <div className="text-white p-4">
             <h2>All they want is love.</h2>

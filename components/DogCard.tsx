@@ -6,6 +6,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Pet } from "@/libs/types";
+import { getPetFacts } from "@/libs/description-facts";
+import { isNewListing, listedLabel } from "@/libs/pet-utils";
+
+function titleCase(text: string) {
+  return text.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 type Props = {
   pet: Pet;
@@ -72,9 +78,16 @@ export default function DogCard({
     }
   }
 
+  const facts = getPetFacts(pet.description);
+  const ageText = pet.age
+    ? titleCase(pet.age)
+    : facts.age
+      ? `~${facts.age}`
+      : null;
+
   return (
     <article className="dog-card">
-      <div className="relative">
+      <div className="relative overflow-hidden">
         <Link href={`/dogs/${pet.id}`}>
           {pet.photos?.[0] ? (
             <img
@@ -91,6 +104,10 @@ export default function DogCard({
           )}
         </Link>
 
+        {isNewListing(pet.postedAt) && (
+          <span className="new-badge">NEW</span>
+        )}
+
         {showFavorite && (
           <button
             disabled={loading}
@@ -104,6 +121,8 @@ export default function DogCard({
             aria-pressed={favorited}
             className="absolute top-3 right-3 bg-white
                        rounded-full p-3 shadow-md
+                       transition-transform duration-150
+                       hover:scale-110 active:scale-90
                        disabled:opacity-70"
           >
             <Heart
@@ -122,28 +141,47 @@ export default function DogCard({
           </h2>
         </Link>
 
-        <p>{pet.breed || "Breed not specified"}</p>
-
-        <p className="text-sm capitalize">
-          {[pet.age, pet.size, pet.sex]
-            .filter(Boolean)
-            .join(" • ") || "Details not specified"}
+        <p className="text-lg font-medium">
+          {pet.breed ? titleCase(pet.breed) : "Breed not specified"}
         </p>
 
-        <p className="flex items-center gap-1 text-sm">
+        <p className="text-base">
+          {[
+            ageText,
+            pet.size && titleCase(pet.size),
+            pet.sex && titleCase(pet.sex),
+          ]
+            .filter(Boolean)
+            .join(" • ")}
+        </p>
+
+        <p className="flex items-center gap-1 text-base">
           <MapPin size={15} />
           {[pet.city, pet.state].filter(Boolean).join(", ")
             || "Location not specified"}
         </p>
 
-        <a
-          href={pet.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs underline text-[#174D36]"
-        >
-          Listing from The nØkill Network
-        </a>
+        {facts.traits.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {facts.traits.slice(0, 3).map((trait) => (
+              <span key={trait} className="trait-badge">
+                {trait}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {pet.isAvailable === false && (
+          <p className="text-sm font-semibold text-[#A62838]">
+            No longer listed
+          </p>
+        )}
+
+        {listedLabel(pet.postedAt) && (
+          <p className="text-sm text-[#8A6414] font-semibold pt-1">
+            {listedLabel(pet.postedAt)}
+          </p>
+        )}
 
         {error && (
           <p role="alert" className="text-sm text-red-700">
