@@ -52,15 +52,16 @@ export default function Navbar() {
     <header>
       <div className="bg-[#A62838] text-white py-3 px-3
                       flex justify-center items-center gap-3
-                      text-xl font-medium">
-        <Snowflake size={24} className="text-[#D4AA58]" />
-        Give the gift of a forever home this holiday season
-        <Snowflake size={24} className="text-[#D4AA58]" />
+                      text-center text-lg md:text-xl font-medium">
+        <Snowflake size={24} className="text-[#D4AA58] shrink-0" />
+        <span>Give the gift of a forever home this holiday season</span>
+        <Snowflake size={24} className="text-[#D4AA58] shrink-0" />
       </div>
 
       <nav className="bg-[#174D36] text-white
-                      px-[5%] py-5 flex flex-wrap
-                      items-center justify-between gap-5">
+                      px-[5%] py-5 flex flex-col md:flex-row
+                      items-center justify-center md:justify-between
+                      gap-5 text-center">
 
         <Link href="/" className="logo-link flex items-center gap-2">
           <PawPrint size={35} className="logo-paw" />
@@ -69,7 +70,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="flex items-center flex-wrap gap-x-10 gap-y-3 text-xl">
+        <div className="flex items-center justify-center flex-wrap gap-x-10 gap-y-3 text-xl">
           <Link href="/dogs" className={navClass("/dogs")}>
             Find a dog
           </Link>
@@ -84,7 +85,7 @@ export default function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-5 text-xl">
+        <div className="flex items-center justify-center gap-5 text-xl">
           {signedIn ? (
             <>
               <Link href="/favorites" aria-label="Favorites" className="nav-icon">

@@ -9,6 +9,7 @@ export default function SheltersPage() {
   const [zip, setZip] = useState("");
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
+  const [limit, setLimit] = useState("20");
 
   const [shelters, setShelters] = useState<Shelter[]>([]);
   const [loading, setLoading] = useState(false);
@@ -22,7 +23,7 @@ export default function SheltersPage() {
     setSearched(true);
     setError("");
 
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ limit });
 
     if (zip) {
       params.set("zip", zip);
@@ -74,7 +75,7 @@ export default function SheltersPage() {
       <section className="page-container">
         <form
           onSubmit={search}
-          className="panel grid md:grid-cols-4 gap-4 mb-10"
+          className="panel grid md:grid-cols-3 gap-4 mb-10"
         >
           <input
             className="hero-field"
@@ -103,6 +104,17 @@ export default function SheltersPage() {
             value={city}
             onChange={(e) => setCity(e.target.value)}
           />
+
+          <select
+            className="adoption-select"
+            aria-label="Number of results"
+            value={limit}
+            onChange={(e) => setLimit(e.target.value)}
+          >
+            <option value="10">Show 10 results</option>
+            <option value="20">Show 20 results</option>
+            <option value="50">Show 50 results</option>
+          </select>
 
           <button
             className="primary-button text-xl py-4"

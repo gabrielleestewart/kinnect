@@ -21,7 +21,7 @@ export default function Footer() {
 
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           <p className="footer-heading">Explore</p>
           <Link href="/dogs" className="footer-link">
             Find a dog
@@ -31,7 +31,7 @@ export default function Footer() {
           </Link>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           <p className="footer-heading">Your account</p>
           <Link href="/signup" className="footer-link">
             Join Kinnect
@@ -44,7 +44,7 @@ export default function Footer() {
           </Link>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           <p className="footer-heading">Our listings</p>
           <p>
             Every dog on Kinnect is listed by The nØkill Network,

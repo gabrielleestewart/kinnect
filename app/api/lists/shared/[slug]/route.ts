@@ -34,7 +34,7 @@ export async function GET(
   return NextResponse.json({
     title: result.title,
     description: result.description,
-    ownerName: result.ownerName,
+    ownerName: result.ownerName?.trim() || "A Kinnect member",
     pets: await getListPets(result.id),
   });
 }
