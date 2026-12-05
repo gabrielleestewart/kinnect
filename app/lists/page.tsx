@@ -66,7 +66,7 @@ export default function ListsPage() {
       <h1>My adoption lists</h1>
 
       <p className="mt-3 mb-8">
-        Find your family's perfect new addition together.
+        Find your family&apos;s perfect new addition together.
       </p>
 
       <form

@@ -18,6 +18,11 @@ import { listedLabel } from "@/libs/pet-utils";
 
 export default function DogDetailsPage() {
   const { id } = useParams<{ id: string }>();
+
+  return <DogDetails key={id} id={id} />;
+}
+
+function DogDetails({ id }: { id: string }) {
   const router = useRouter();
 
   const [pet, setPet] = useState<Pet | null>(null);
@@ -30,12 +35,6 @@ export default function DogDetailsPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
-    setPet(null);
-    setPhotoIndex(0);
-    setMessage("");
-    setFavorited(false);
-
     fetch(`/api/pets/${id}`)
       .then(async (response) => {
         if (!response.ok) {
