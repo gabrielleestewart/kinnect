@@ -360,6 +360,20 @@ a:focus-visible {
   transition: box-shadow 160ms;
 }
 
+.hero-field {
+  padding: 18px 24px;
+  border: 2px solid var(--green);
+  border-radius: 9999px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.hero-field::placeholder {
+  color: var(--green);
+  opacity: 0.7;
+  font-weight: 500;
+}
+
 .adoption-select:hover {
   box-shadow: 0 4px 14px #174d3626;
 }
