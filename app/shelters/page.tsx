@@ -60,13 +60,13 @@ export default function SheltersPage() {
     <main>
       <section className="bg-[#E2EDE4]
                           text-center py-14 px-5">
-        <p className="text-[#A62838] font-semibold mb-3">
+        <p className="text-[#A62838] font-semibold tracking-[0.15em] text-lg md:text-xl mb-4">
           SUPPORT YOUR LOCAL RESCUES
         </p>
 
         <h1>Find a no-kill shelter</h1>
 
-        <p className="mt-4">
+        <p className="mt-4 text-xl md:text-2xl">
           Discover shelters and rescue organizations near you.
         </p>
       </section>
@@ -77,6 +77,7 @@ export default function SheltersPage() {
           className="panel grid md:grid-cols-4 gap-4 mb-10"
         >
           <input
+            className="hero-field"
             placeholder="ZIP code"
             aria-label="ZIP code"
             pattern="[0-9]{5}"
@@ -85,6 +86,7 @@ export default function SheltersPage() {
           />
 
           <input
+            className="hero-field"
             placeholder="State, e.g. NC"
             aria-label="State"
             maxLength={2}
@@ -95,6 +97,7 @@ export default function SheltersPage() {
           />
 
           <input
+            className="hero-field"
             placeholder="City"
             aria-label="City"
             value={city}
@@ -102,14 +105,14 @@ export default function SheltersPage() {
           />
 
           <button
-            className="primary-button"
+            className="primary-button text-xl py-4"
             disabled={loading}
           >
             {loading ? "Searching..." : "Find shelters"}
           </button>
         </form>
 
-        {loading && <p>Searching for shelters...</p>}
+        {loading && <p className="text-lg">Searching for shelters...</p>}
 
         {error && <p role="alert">{error}</p>}
 
@@ -124,11 +127,11 @@ export default function SheltersPage() {
             shelters.map((shelter) => (
               <article
                 key={shelter.id}
-                className="panel space-y-4"
+                className="panel space-y-4 text-lg"
               >
                 <Building2 size={36} color="#174D36" />
 
-                <h2 className="text-xl">
+                <h2 className="text-2xl">
                   {shelter.name}
                 </h2>
 
@@ -175,7 +178,7 @@ export default function SheltersPage() {
                   href={shelter.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="primary-button"
+                  className="primary-button text-lg py-4 w-full"
                 >
                   View shelter
                 </a>
@@ -191,7 +194,7 @@ export default function SheltersPage() {
                   </a>
                 )}
 
-                <p className="text-xs">
+                <p className="text-sm">
                   Listing from The nØkill Network
                 </p>
               </article>
