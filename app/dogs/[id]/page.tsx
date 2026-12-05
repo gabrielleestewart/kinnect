@@ -368,7 +368,7 @@ export default function DogDetailsPage() {
               href={pet.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="primary-button w-full"
+              className="secondary-button w-full text-lg py-4"
             >
               View original adoption listing
             </a>

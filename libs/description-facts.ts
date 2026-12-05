@@ -350,6 +350,11 @@ const TRAITS: { label: string; topic: RegExp; cue: RegExp | null }[] = [
     topic: /\b(vaccinated|up[\s-]to[\s-]date on (?:her |his |their )?(?:shots|vaccin\w*)|current on (?:her |his |their )?(?:shots|vaccin\w*))/i,
     cue: null,
   },
+  {
+    label: "Playful",
+    topic: /\b(playful|energetic|high[\s-]energy|zoomies|loves? to play|loves? (?:to )?(?:play )?fetch)\b/i,
+    cue: null,
+  },
 ];
 
 export function extractTraits(description?: string | null): string[] {
