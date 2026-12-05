@@ -157,6 +157,12 @@ useEffect(() => {
                   </option>
                 ))}
               </select>
+
+              {field.key === "age" && (
+                <p className="text-sm mt-1">
+                  Only matches listings that state an age.
+                </p>
+              )}
             </div>
           ))}
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Search, Heart, ListPlus } from "lucide-react";
 
 import Hero from "@/components/Hero";
 import DogGrid from "@/components/DogGrid";
@@ -52,6 +53,50 @@ export default function HomePage() {
     <main>
       <Hero />
 
+      <section className="page-container pb-0">
+        <div className="text-center mb-10">
+          <p className="text-[#A62838] font-semibold">
+            HOW IT WORKS
+          </p>
+
+          <h2 className="text-[#174D36]">
+            Three steps to a new best friend
+          </h2>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {[
+            {
+              icon: Search,
+              title: "Search",
+              text: "Browse adoptable dogs near you by ZIP code, size, age, and breed.",
+            },
+            {
+              icon: Heart,
+              title: "Save favorites",
+              text: "Tap the heart on any dog to keep your top picks in one place.",
+            },
+            {
+              icon: ListPlus,
+              title: "Build a list",
+              text: "Group dogs into an adoption list and share it with your family.",
+            },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="step-card">
+              <div className="step-icon">
+                <Icon size={30} />
+              </div>
+
+              <h3 className="text-2xl text-[#174D36] mb-2">
+                {title}
+              </h3>
+
+              <p className="text-lg">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="page-container">
         <div className="flex items-center justify-between
                         flex-wrap gap-4 mb-8">
@@ -64,7 +109,7 @@ export default function HomePage() {
               Meet your potential new family
             </h2>
 
-            <p className="text-sm mt-1">
+            <p className="text-base mt-1">
               Showing dogs in North Carolina. Enter a ZIP code
               above to search near you.
             </p>

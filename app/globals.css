@@ -58,12 +58,21 @@ a {
 
 input, select, textarea {
   width: 100%;
-  padding: 13px 16px;
+  padding: 15px 18px;
   border: 1px solid #bdc8bf;
   border-radius: 12px;
   background: white;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 52px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23174d36' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 22px center;
 }
 
 input[type="checkbox"] {
@@ -182,6 +191,21 @@ a:focus-visible {
   box-shadow: 0 8px 30px #174d3612;
 }
 
+.auth-card {
+  border-top: 6px solid var(--gold);
+}
+
+.auth-card label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.auth-card [role="alert"] {
+  color: var(--red);
+  font-weight: 600;
+}
+
 .auth-card h1 {
   font-size: 2rem;
 }
@@ -246,6 +270,58 @@ a:focus-visible {
   transform: translateY(-50%) scale(0.95);
 }
 
+.trait-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--mint);
+  color: var(--green);
+  border: 1px solid #174d3633;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.new-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--gold);
+  color: #3b2a05;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  box-shadow: 0 2px 8px #00000033;
+}
+
+.step-card {
+  background: white;
+  border: 1px solid #e0e5df;
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+  transition: transform 180ms, box-shadow 180ms;
+}
+
+.step-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px #174d3615;
+}
+
+.step-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 9999px;
+  background: var(--green);
+  color: var(--gold);
+}
+
 .breed-line {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.875rem;
@@ -293,7 +369,7 @@ a:focus-visible {
 }
 
 .footer-heading {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;

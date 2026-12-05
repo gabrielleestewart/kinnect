@@ -63,8 +63,8 @@ export default function FavoritesPage() {
       <section className="page-container">
         <div className="flex justify-between items-center
                         flex-wrap gap-4 mb-8">
-          <p className="font-semibold">
-            {pets.length} saved dogs
+          <p className="font-semibold text-lg">
+            {loading ? "Loading..." : `${pets.length} saved dogs`}
           </p>
 
           <Link href="/dogs" className="secondary-button">
@@ -73,7 +73,7 @@ export default function FavoritesPage() {
         </div>
 
         {loading ? (
-          <p></p>
+          <p className="text-lg">Finding your favorite dogs...</p>
         ) : error ? (
           <p role="alert">{error}</p>
         ) : !pets.length ? (
