@@ -1,0 +1,203 @@
+"use client";
+
+import { useState, FormEvent } from "react";
+import { MapPin, Building2, Phone } from "lucide-react";
+
+import { Shelter } from "@/libs/types";
+
+export default function SheltersPage() {
+  const [zip, setZip] = useState("");
+  const [state, setState] = useState("");
+  const [city, setCity] = useState("");
+
+  const [shelters, setShelters] = useState<Shelter[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
+  const [error, setError] = useState("");
+
+  async function search(e: FormEvent) {
+    e.preventDefault();
+
+    setLoading(true);
+    setSearched(true);
+    setError("");
+
+    const params = new URLSearchParams();
+
+    if (zip) {
+      params.set("zip", zip);
+      params.set("radius", "50");
+    } else if (state) {
+      params.set("state", state);
+
+      if (city) {
+        params.set("city", city);
+      }
+    }
+
+    if (!zip && !state) {
+      setError("Enter a ZIP code or state.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/shelters?${params}`);
+
+      if (!response.ok) throw new Error();
+
+      const data = await response.json();
+
+      setShelters(data.shelters || []);
+    } catch {
+      setError("Unable to load shelters.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main>
+      <section className="bg-[#E2EDE4]
+                          text-center py-14 px-5">
+        <p className="text-[#A62838] font-semibold mb-3">
+          SUPPORT YOUR LOCAL RESCUES
+        </p>
+
+        <h1>Find a no-kill shelter</h1>
+
+        <p className="mt-4">
+          Discover shelters and rescue organizations near you.
+        </p>
+      </section>
+
+      <section className="page-container">
+        <form
+          onSubmit={search}
+          className="panel grid md:grid-cols-4 gap-4 mb-10"
+        >
+          <input
+            placeholder="ZIP code"
+            aria-label="ZIP code"
+            pattern="[0-9]{5}"
+            value={zip}
+            onChange={(e) => setZip(e.target.value)}
+          />
+
+          <input
+            placeholder="State, e.g. NC"
+            aria-label="State"
+            maxLength={2}
+            value={state}
+            onChange={(e) =>
+              setState(e.target.value.toUpperCase())
+            }
+          />
+
+          <input
+            placeholder="City"
+            aria-label="City"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
+
+          <button
+            className="primary-button"
+            disabled={loading}
+          >
+            {loading ? "Searching..." : "Find shelters"}
+          </button>
+        </form>
+
+        {loading && <p>Searching for shelters...</p>}
+
+        {error && <p role="alert">{error}</p>}
+
+        {!loading && searched &&
+          !error && !shelters.length && (
+            <p>No shelters found for this search.</p>
+          )}
+
+        <div className="grid md:grid-cols-2
+                        lg:grid-cols-3 gap-5">
+          {!loading && !error &&
+            shelters.map((shelter) => (
+              <article
+                key={shelter.id}
+                className="panel space-y-4"
+              >
+                <Building2 size={36} color="#174D36" />
+
+                <h2 className="text-xl">
+                  {shelter.name}
+                </h2>
+
+                <p className="flex items-center gap-2">
+                  <MapPin size={16} />
+
+                  {[shelter.city, shelter.state]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+
+                {shelter.rating != null && (
+                  <p>
+                    Rating: {shelter.rating}
+
+                    {shelter.reviewCount != null &&
+                      ` (${shelter.reviewCount} reviews)`}
+                  </p>
+                )}
+
+                {shelter.distanceMiles != null && (
+                  <p>
+                    {Number(shelter.distanceMiles).toFixed(1)}
+                    {" "}miles away
+                  </p>
+                )}
+
+                {shelter.phone && (
+                  <p className="flex items-center gap-2">
+                    <Phone size={16} />
+                    {shelter.phone}
+                  </p>
+                )}
+
+                {shelter.hours && (
+                  <p>Hours: {shelter.hours}</p>
+                )}
+
+                {shelter.howToAdopt && (
+                  <p>{shelter.howToAdopt}</p>
+                )}
+
+                <a
+                  href={shelter.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="primary-button"
+                >
+                  View shelter
+                </a>
+
+                {shelter.website && (
+                  <a
+                    href={shelter.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block underline"
+                  >
+                    Official website
+                  </a>
+                )}
+
+                <p className="text-xs">
+                  Listing from The nØkill Network
+                </p>
+              </article>
+            ))}
+        </div>
+      </section>
+    </main>
+  );
+}
