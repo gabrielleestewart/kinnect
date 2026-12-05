@@ -7,14 +7,7 @@ import { useState } from "react";
 
 import { Pet } from "@/libs/types";
 import { getPetFacts } from "@/libs/description-facts";
-
-function isRecent(postedAt?: string) {
-  if (!postedAt) return false;
-
-  const age = Date.now() - new Date(postedAt).getTime();
-
-  return age >= 0 && age < 14 * 24 * 60 * 60 * 1000;
-}
+import { isNewListing, listedLabel } from "@/libs/pet-utils";
 
 function titleCase(text: string) {
   return text.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
@@ -111,7 +104,7 @@ export default function DogCard({
           )}
         </Link>
 
-        {isRecent(pet.postedAt) && (
+        {isNewListing(pet.postedAt) && (
           <span className="new-badge">NEW</span>
         )}
 
@@ -181,6 +174,12 @@ export default function DogCard({
         {pet.isAvailable === false && (
           <p className="text-sm font-semibold text-[#A62838]">
             No longer listed
+          </p>
+        )}
+
+        {listedLabel(pet.postedAt) && (
+          <p className="text-sm text-[#8A6414] font-semibold pt-1">
+            {listedLabel(pet.postedAt)}
           </p>
         )}
 

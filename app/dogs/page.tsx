@@ -68,6 +68,7 @@ const [filters, setFilters] = useState<Filters>(() => {
   const [pets, setPets] = useState<Pet[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState("newest");
   const [loading, setLoading] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [error, setError] = useState("");
@@ -97,10 +98,10 @@ const [filters, setFilters] = useState<Filters>(() => {
       }
 
       try {
-        if (ageFilter) {
+        if (ageFilter || sort) {
           // The API rarely stores an age, so fetch a larger set and
           // filter by stated age or the age found in the description.
-          const key = baseParams.toString() + ageFilter + ageUnknown;
+          const key = baseParams.toString();
           let matches = ageCache.current?.key === key
             ? ageCache.current.matches
             : null;
@@ -147,23 +148,43 @@ const [filters, setFilters] = useState<Filters>(() => {
               (result) => result.pets
             );
 
-            matches = everyone.filter(
-              (pet) => {
+            matches = everyone;
+
+            ageCache.current = { key, matches };
+          }
+
+          const results = ageFilter
+            ? matches.filter((pet) => {
                 const bucket = getAgeBucket(pet);
                 return (
                   bucket === ageFilter ||
                   (ageUnknown === "true" && bucket === null)
                 );
-              }
-            );
+              })
+            : [...matches];
 
-            ageCache.current = { key, matches };
+          if (sort) {
+            const time = (pet: Pet) =>
+              pet.postedAt ? new Date(pet.postedAt).getTime() : null;
+
+            results.sort((a, b) => {
+              const first = time(a);
+              const second = time(b);
+
+              if (first === null && second === null) return 0;
+              if (first === null) return 1;
+              if (second === null) return -1;
+
+              return sort === "oldest"
+                ? first - second
+                : second - first;
+            });
           }
 
-          setMatchCount(matches.length);
-          setHasMore(page * PAGE_SIZE < matches.length);
+          setMatchCount(ageFilter ? results.length : null);
+          setHasMore(page * PAGE_SIZE < results.length);
           setPets(
-            matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+            results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
           );
           return;
         }
@@ -199,7 +220,7 @@ const [filters, setFilters] = useState<Filters>(() => {
     loadPets();
 
     return () => controller.abort();
-  }, [filters, page]);
+  }, [filters, page, sort]);
 
   useEffect(() => {
     fetch("/api/favorites")
@@ -271,6 +292,22 @@ const [filters, setFilters] = useState<Filters>(() => {
               Use my preferences
             </button>
           </div>
+
+          <label className="inline-flex flex-row flex-nowrap items-center gap-3 whitespace-nowrap text-lg font-semibold">
+            Sort by
+            <select
+              className="adoption-select"
+              style={{ width: "auto" }}
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="newest">Newest listed</option>
+              <option value="oldest">Oldest listed</option>
+            </select>
+          </label>
         </div>
 
         <div className="flex gap-2 flex-wrap mb-6">

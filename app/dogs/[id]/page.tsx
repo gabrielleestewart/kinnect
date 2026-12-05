@@ -14,6 +14,7 @@ import Link from "next/link";
 
 import { Pet, AdoptionList, SavedPet } from "@/libs/types";
 import { getPetFacts } from "@/libs/description-facts";
+import { listedLabel } from "@/libs/pet-utils";
 
 export default function DogDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -272,6 +273,12 @@ export default function DogDetailsPage() {
             <p className="location-pill">
               <MapPin size={22} />
               {[pet.city, pet.state].filter(Boolean).join(", ")}
+            </p>
+          )}
+
+          {listedLabel(pet.postedAt) && (
+            <p className="text-lg font-semibold text-[#8A6414]">
+              {listedLabel(pet.postedAt)}
             </p>
           )}
 
