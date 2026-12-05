@@ -218,14 +218,14 @@ const [filters, setFilters] = useState<Filters>(() => {
 
   return (
     <main>
-      <section className="bg-[#E2EDE4] text-center py-12">
-        <p className="text-[#A62838] font-semibold mb-3">
+      <section className="bg-[#E2EDE4] text-center py-16">
+        <p className="text-[#A62838] font-semibold tracking-[0.15em] text-lg md:text-xl mb-4">
           BRING THEM HOME FOR THE HOLIDAYS
         </p>
 
         <h1>Find your forever friend</h1>
 
-        <p className="mt-3 text-xl">
+        <p className="mt-4 text-xl md:text-2xl">
           Every dog deserves a place to call home.
         </p>
       </section>
@@ -236,15 +236,15 @@ const [filters, setFilters] = useState<Filters>(() => {
 
           <div className="flex flex-wrap gap-3">
             <button
-              className="primary-button"
+              className="primary-button text-xl px-8 py-4"
               onClick={() => setDrawerOpen(true)}
             >
-              <SlidersHorizontal size={18} />
+              <SlidersHorizontal size={22} />
               Filters
             </button>
 
             <button
-              className="secondary-button"
+              className="secondary-button text-xl px-8 py-4"
               onClick={usePreferences}
             >
               Use my preferences
@@ -259,7 +259,7 @@ const [filters, setFilters] = useState<Filters>(() => {
               <button
                 key={key}
                 className={`bg-[#E2EDE4] rounded-full
-                           px-4 py-2 text-sm ${
+                           px-5 py-2.5 text-lg ${
                              key === "age"
                                ? "normal-case"
                                : "capitalize"
@@ -284,7 +284,7 @@ const [filters, setFilters] = useState<Filters>(() => {
             ))}
         </div>
 
-        <p className="text-sm mb-6">
+        <p className="text-lg font-medium text-[#A62838] mb-6">
           About half of listings include an age. Ages marked with ~
           are estimated from the dog&apos;s description, and the rest
           can be shown with &quot;Also show dogs with no age listed.&quot;
