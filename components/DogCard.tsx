@@ -74,7 +74,7 @@ export default function DogCard({
 
   return (
     <article className="dog-card">
-      <div className="relative">
+      <div className="relative overflow-hidden">
         <Link href={`/dogs/${pet.id}`}>
           {pet.photos?.[0] ? (
             <img
@@ -104,6 +104,8 @@ export default function DogCard({
             aria-pressed={favorited}
             className="absolute top-3 right-3 bg-white
                        rounded-full p-3 shadow-md
+                       transition-transform duration-150
+                       hover:scale-110 active:scale-90
                        disabled:opacity-70"
           >
             <Heart
@@ -145,7 +147,8 @@ export default function DogCard({
             href={pet.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs underline text-[#174D36]"
+            className="text-sm underline text-[#174D36]
+                       hover:text-[#103B29]"
           >
             Listing from The nØkill Network
           </a>
