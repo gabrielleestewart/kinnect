@@ -1,28 +1,24 @@
 import Link from "next/link";
-import { PawPrint, Heart, Snowflake } from "lucide-react";
+import { PawPrint, Heart } from "lucide-react";
 
 export default function Footer() {
   return (
     <footer className="site-footer bg-[#174D36] text-white">
-      <div className="px-[5%] py-14 grid gap-10
-                      md:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+      <div className="px-[5%] py-14 grid gap-12 items-start
+                      md:grid-cols-[1.5fr_1fr_1fr_1.5fr]
+                      text-lg">
         <div>
           <div className="flex items-center gap-3">
-            <PawPrint size={34} className="text-[#D4AA58]" />
+            <PawPrint size={36} className="text-[#D4AA58]" />
             <span className="font-serif font-bold text-4xl">
               kinnect.
             </span>
           </div>
 
-          <p className="mt-4 text-lg">
+          <p className="mt-4 text-xl">
             Connecting paws to forever homes.
           </p>
 
-          <p className="mt-3 flex items-center gap-2 text-sm
-                        text-[#E2EDE4]">
-            <Snowflake size={16} className="text-[#D4AA58]" />
-            Give the gift of a home this holiday season
-          </p>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -48,34 +44,36 @@ export default function Footer() {
           </Link>
         </div>
 
-        <div>
+        <div className="flex flex-col gap-3">
           <p className="footer-heading">Our listings</p>
-
           <p>
-            Adoption listings are provided by{" "}
-            <a
-              href="https://www.nokillnetwork.org/"
-              className="underline hover:text-[#D4AA58]"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              The nØkill Network
-            </a>
-            .
+            Every dog on Kinnect is listed by The nØkill Network,
+            a network of no-kill shelters and rescues.
           </p>
+          <a
+            href="https://www.nokillnetwork.org/"
+            className="footer-link underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit The nØkill Network
+          </a>
         </div>
       </div>
 
-      <div className="border-t border-white/15 px-[5%] py-5
+      <div className="border-t border-white/15 px-[5%] py-6
                       flex flex-wrap items-center justify-between
-                      gap-3 text-sm text-[#E2EDE4]">
-        <p>A COMP 426 student project.</p>
+                      gap-3 text-base text-[#E2EDE4]">
+        <p>
+          A COMP 426 final project by Gabrielle Stewart and
+          Kennedy Cameron.
+        </p>
 
         <p className="flex items-center gap-2">
           Made with
-          <Heart size={16} className="text-[#D4AA58]"
+          <Heart size={18} className="text-[#D4AA58]"
                  fill="#D4AA58" />
-          for every dog waiting at home
+          for every dog
         </p>
       </div>
     </footer>

@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 
 import { Pet, AdoptionList, SavedPet } from "@/libs/types";
+import { getPetFacts } from "@/libs/description-facts";
 
 export default function DogDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -170,6 +171,9 @@ export default function DogDetailsPage() {
     );
   }
 
+  const facts = getPetFacts(pet.description);
+  const guessedAge = !pet.age && facts.age ? `~${facts.age}` : null;
+
   return (
     <main className="page-container">
       <Link
@@ -273,7 +277,7 @@ export default function DogDetailsPage() {
 
           <div className="grid grid-cols-2 gap-4">
             {[
-              ["Age", pet.age],
+              ["Age", pet.age || guessedAge],
               ["Size", pet.size],
               ["Sex", pet.sex],
               ["Breed", pet.breed],
@@ -284,12 +288,39 @@ export default function DogDetailsPage() {
               >
                 <p className="text-sm">{label}</p>
 
-                <p className="font-semibold capitalize">
+                <p
+                  className={
+                    label === "Age" && guessedAge
+                      ? "font-semibold"
+                      : "font-semibold capitalize"
+                  }
+                >
                   {value || "Not specified"}
                 </p>
+
+                {label === "Age" && guessedAge && (
+                  <p className="text-xs mt-1">came from listing</p>
+                )}
               </div>
             ))}
           </div>
+
+          {facts.traits.length > 0 && (
+            <div>
+              <p className="text-sm font-semibold mb-2">
+                Good to know
+                <span className="font-normal"> (came from listing)</span>
+              </p>
+
+              <div className="flex flex-wrap gap-2">
+                {facts.traits.map((trait) => (
+                  <span key={trait} className="trait-badge">
+                    {trait}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           <button
             className="red-button w-full"

@@ -129,12 +129,12 @@ const [filters, setFilters] = useState<Filters>(() => {
     <main>
       <section className="bg-[#E2EDE4] text-center py-12">
         <p className="text-[#A62838] font-semibold mb-3">
-          HOME FOR THE HOLIDAYS
+          BRING THEM HOME FOR THE HOLIDAYS
         </p>
 
         <h1>Find your forever friend</h1>
 
-        <p className="mt-3">
+        <p className="mt-3 text-xl">
           Every dog deserves a place to call home.
         </p>
       </section>
@@ -145,7 +145,7 @@ const [filters, setFilters] = useState<Filters>(() => {
 
           <div className="flex flex-wrap gap-3">
             <button
-              className="secondary-button"
+              className="primary-button"
               onClick={() => setDrawerOpen(true)}
             >
               <SlidersHorizontal size={18} />

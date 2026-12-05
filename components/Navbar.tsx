@@ -50,11 +50,12 @@ export default function Navbar() {
 
   return (
     <header>
-      <div className="bg-[#A62838] text-white py-2 px-3
-                      flex justify-center items-center gap-2 text-sm">
-        <Snowflake size={16} />
+      <div className="bg-[#A62838] text-white py-3 px-3
+                      flex justify-center items-center gap-3
+                      text-lg font-medium">
+        <Snowflake size={24} className="text-[#D4AA58]" />
         Give the gift of a forever home this holiday season
-        <Snowflake size={16} />
+        <Snowflake size={24} className="text-[#D4AA58]" />
       </div>
 
       <nav className="bg-[#174D36] text-white
@@ -68,7 +69,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="flex items-center flex-wrap gap-5">
+        <div className="flex items-center flex-wrap gap-8 text-lg">
           <Link href="/dogs" className={navClass("/dogs")}>
             Find a dog
           </Link>
