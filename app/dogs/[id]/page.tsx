@@ -2,7 +2,14 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Heart, PawPrint, ArrowLeft } from "lucide-react";
+import {
+  Heart,
+  PawPrint,
+  ArrowLeft,
+  MapPin,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import Link from "next/link";
 
 import { Pet, AdoptionList, SavedPet } from "@/libs/types";
@@ -176,12 +183,45 @@ export default function DogDetailsPage() {
       <div className="grid md:grid-cols-2 gap-12">
         <div>
           {pet.photos?.length ? (
-            <img
-              src={pet.photos[photoIndex]}
-              alt={pet.name}
-              className="w-full aspect-square
-                         object-cover rounded-3xl"
-            />
+            <div className="relative">
+              <img
+                src={pet.photos[photoIndex]}
+                alt={pet.name}
+                className="w-full aspect-square
+                           object-cover rounded-3xl"
+              />
+
+              {pet.photos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    className="photo-arrow left-3"
+                    onClick={() =>
+                      setPhotoIndex(
+                        (photoIndex - 1 + pet.photos!.length) %
+                          pet.photos!.length
+                      )
+                    }
+                  >
+                    <ChevronLeft size={30} />
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    className="photo-arrow right-3"
+                    onClick={() =>
+                      setPhotoIndex(
+                        (photoIndex + 1) % pet.photos!.length
+                      )
+                    }
+                  >
+                    <ChevronRight size={30} />
+                  </button>
+                </>
+              )}
+            </div>
           ) : (
             <div className="aspect-square bg-[#E2EDE4]
                             rounded-3xl grid place-items-center">
@@ -198,7 +238,7 @@ export default function DogDetailsPage() {
                 className={
                   photoIndex === index
                     ? "ring-2 ring-[#174D36] rounded-xl"
-                    : ""
+                    : "opacity-70 hover:opacity-100 rounded-xl transition-opacity"
                 }
               >
                 <img
@@ -220,13 +260,16 @@ export default function DogDetailsPage() {
             Meet {pet.name}!
           </h1>
 
-          <p>{pet.breed || "Breed not specified"}</p>
-
-          <p>
-            {[pet.city, pet.state]
-              .filter(Boolean)
-              .join(", ")}
+          <p className="breed-line">
+            {pet.breed || "Breed not specified"}
           </p>
+
+          {[pet.city, pet.state].filter(Boolean).length > 0 && (
+            <p className="location-pill">
+              <MapPin size={22} />
+              {[pet.city, pet.state].filter(Boolean).join(", ")}
+            </p>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             {[
@@ -262,6 +305,7 @@ export default function DogDetailsPage() {
 
           <select
             aria-label="Choose adoption list"
+            className="adoption-select"
             value={selectedList}
             onChange={(e) => setSelectedList(e.target.value)}
           >
@@ -275,7 +319,7 @@ export default function DogDetailsPage() {
           </select>
 
           <button
-            className="secondary-button w-full"
+            className="primary-button w-full text-lg py-4"
             onClick={addToList}
             disabled={saving}
           >
@@ -299,7 +343,7 @@ export default function DogDetailsPage() {
             </a>
           )}
 
-          <p className="text-xs">
+          <p className="text-sm">
             Listing provided by The nØkill Network.
             Contact the listing owner through the original page.
           </p>
@@ -313,7 +357,7 @@ export default function DogDetailsPage() {
           About {pet.name}
         </h2>
 
-        <p className="whitespace-pre-line">
+        <p className="whitespace-pre-line text-lg leading-8">
           {pet.description || "No description provided."}
         </p>
       </section>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   PawPrint,
   Heart,
@@ -14,6 +14,7 @@ import { createClient } from "@/libs/supabase/client";
 
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
@@ -41,6 +42,12 @@ export default function Navbar() {
     router.refresh();
   }
 
+  function navClass(href: string) {
+    return pathname.startsWith(href)
+      ? "nav-link nav-link-active"
+      : "nav-link";
+  }
+
   return (
     <header>
       <div className="bg-[#A62838] text-white py-2 px-3
@@ -54,41 +61,51 @@ export default function Navbar() {
                       px-[5%] py-5 flex flex-wrap
                       items-center justify-between gap-5">
 
-        <Link href="/" className="flex items-center gap-2">
-          <PawPrint size={35} />
+        <Link href="/" className="logo-link flex items-center gap-2">
+          <PawPrint size={35} className="logo-paw" />
           <span className="font-serif font-bold text-4xl">
             kinnect.
           </span>
         </Link>
 
         <div className="flex items-center flex-wrap gap-5">
-          <Link href="/dogs">Find a dog</Link>
-          <Link href="/shelters">Find a shelter</Link>
+          <Link href="/dogs" className={navClass("/dogs")}>
+            Find a dog
+          </Link>
+          <Link href="/shelters" className={navClass("/shelters")}>
+            Find a shelter
+          </Link>
 
           {signedIn && (
-            <Link href="/lists">My lists</Link>
+            <Link href="/lists" className={navClass("/lists")}>
+              My lists
+            </Link>
           )}
         </div>
 
         <div className="flex items-center gap-4">
           {signedIn ? (
             <>
-              <Link href="/favorites" aria-label="Favorites">
+              <Link href="/favorites" aria-label="Favorites" className="nav-icon">
                 <Heart />
               </Link>
 
-              <Link href="/profile" aria-label="Profile">
+              <Link href="/profile" aria-label="Profile" className="nav-icon">
                 <User />
               </Link>
 
-              <button onClick={logout}>Sign out</button>
+              <button onClick={logout} className="nav-link">
+                Sign out
+              </button>
             </>
           ) : (
             <>
-              <Link href="/login">Sign in</Link>
+              <Link href="/login" className="nav-link">
+                Sign in
+              </Link>
               <Link
                 href="/signup"
-                className="bg-[#FFF8EE] text-[#174D36]
+                className="signup-pill bg-[#FFF8EE] text-[#174D36]
                            rounded-full px-5 py-3 font-semibold"
               >
                 Sign up
