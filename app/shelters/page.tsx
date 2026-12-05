@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { MapPin, Building2, Phone } from "lucide-react";
+import { MapPin, Building2, Phone, ExternalLink } from "lucide-react";
 
 import { Shelter } from "@/libs/types";
 
@@ -131,7 +131,7 @@ export default function SheltersPage() {
               >
                 <Building2 size={36} color="#174D36" />
 
-                <h2 className="text-2xl">
+                <h2 className="text-xl leading-snug">
                   {shelter.name}
                 </h2>
 
@@ -188,15 +188,13 @@ export default function SheltersPage() {
                     href={shelter.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block underline"
+                    className="secondary-button text-lg py-4 w-full gap-2"
                   >
                     Official website
+                    <ExternalLink size={20} />
                   </a>
                 )}
 
-                <p className="text-sm">
-                  Listing from The nØkill Network
-                </p>
               </article>
             ))}
         </div>
