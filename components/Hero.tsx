@@ -28,7 +28,7 @@ export default function Hero() {
 
       <div className="max-w-xl">
         <p className="text-[#A62838] font-semibold
-                      tracking-[0.2em] text-sm mb-5">
+                      tracking-[0.15em] text-lg md:text-xl mb-5">
           BRING THEM HOME FOR THE HOLIDAYS
         </p>
 

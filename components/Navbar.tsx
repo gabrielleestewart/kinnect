@@ -52,7 +52,7 @@ export default function Navbar() {
     <header>
       <div className="bg-[#A62838] text-white py-3 px-3
                       flex justify-center items-center gap-3
-                      text-lg font-medium">
+                      text-xl font-medium">
         <Snowflake size={24} className="text-[#D4AA58]" />
         Give the gift of a forever home this holiday season
         <Snowflake size={24} className="text-[#D4AA58]" />
@@ -69,7 +69,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="flex items-center flex-wrap gap-8 text-lg">
+        <div className="flex items-center flex-wrap gap-x-10 gap-y-3 text-xl">
           <Link href="/dogs" className={navClass("/dogs")}>
             Find a dog
           </Link>
@@ -84,7 +84,7 @@ export default function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-5 text-xl">
           {signedIn ? (
             <>
               <Link href="/favorites" aria-label="Favorites" className="nav-icon">
@@ -107,7 +107,7 @@ export default function Navbar() {
               <Link
                 href="/signup"
                 className="signup-pill bg-[#FFF8EE] text-[#174D36]
-                           rounded-full px-5 py-3 font-semibold"
+                           rounded-full px-6 py-3 font-semibold text-xl"
               >
                 Sign up
               </Link>
