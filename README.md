@@ -1,36 +1,73 @@
-# Kinnect
+# Kinnect 🐾
 
-Team Gabriennedy: Kennedy Cameron and Gabrielle Stewart. COMP 426, Fall 2026.
+[![Gabrielle's LinkedIn](https://img.shields.io/badge/linkedin-gabrielle-white?style=for-the-badge&logo=linkedin&labelColor=%230A66C2)](https://linkedin.com/in/gabrielleestewart)
+[![Kennedy's LinkedIn](https://img.shields.io/badge/linkedin-kennedy-white?style=for-the-badge&logo=linkedin&labelColor=%230A66C2)](https://linkedin.com/in/kennedy-cameron-4810b4249)
 
-Kinnect is a pet adoption website that helps people find a dog that actually fits their life, then keep track of the ones they love. We're starting with dogs and building so that other animals can join later.
+**Their Christmas wish is a home.**
 
-Every dog on Kinnect is a real, adoptable pet pulled from The nØkill Network. Each listing links back to the shelter or rescue it came from, because the goal is getting dogs into homes, not keeping you on our site.
+By Team Gabriennedy: Gabrielle Stewart and Kennedy Cameron
+
+Kinnect is a dog adoption website we built as our final project for COMP 426 (Modern Web Programming) at UNC Chapel Hill. It pulls real adoptable dogs from [The nØkill Network](https://www.nokillnetwork.org), so you can search, save the ones you love and send a shortlist to whoever's deciding with you. Every listing links back to its shelter or rescue, because the goal is getting dogs into homes, not keeping you on our site.
+
+[Visit the site](https://getkinnect.vercel.app) · [Watch the demo (11 min)](https://youtu.be/AiGQh8AGSbc)
+
+![Kinnect's home page, with a dog in a holiday sweater](demoImages/home.png)
+
+That's Jericho, Kennedy's dog, on our home page.
+
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Drizzle](https://img.shields.io/badge/Drizzle-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black)
+![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+
+## Why we built it
+
+Finding a dog is one thing. Agreeing on one is another.
 
 ## What you can do
 
-1. **Discover dogs.** Browse adoptable dogs with photos, breed, age, size, and location.
-2. **Search and filter.** Narrow by ZIP code, distance, breed, size, age, sex, and how they do with kids, dogs, or cats. If you've saved preferences, your filters start filled in.
-3. **Favorite dogs.** Heart a dog to save it to your account.
-4. **Build adoption lists.** Group dogs into lists like "Apartment friendly" or "Meet this weekend," add notes, and keep them private or share them with a link so your family can weigh in.
-5. **Make a profile.** Set a display name and photo, plus the kind of dog you're looking for.
-6. **Find shelters.** See nearby shelters and rescues with their contact info and how to adopt.
-
-Favorites, adoption lists, and profiles need an account. Browsing dogs and shelters, and viewing a shared list, don't.
-
-## How it's built
-
-| Piece | What we used |
+| 🔍 Narrow it down | 🐶 Meet a dog |
 | --- | --- |
-| Framework | Next.js (App Router) with TypeScript |
-| API | REST route handlers in `app/api` |
-| Database | Supabase Postgres, accessed with Drizzle ORM |
-| Auth and storage | Supabase Auth (email and password) and Supabase Storage |
-| Dog data | The nØkill Network API (read only, called from the server) |
-| Hosting | Vercel |
+| ![Search filters](demoImages/search.png) | ![A dog's profile page](demoImages/details.png) |
+| Filter by location, breed, size, age, sex and whether a dog gets along with kids, dogs or cats. | See photos and key facts, then follow the link to the original listing. |
+| **💌 Decide together** | **🏡 Find a shelter** |
+| ![A shared adoption list](demoImages/list.png) | ![Shelter results with distances](demoImages/shelters.png) |
+| Make lists like "Apartment friendly" or "Meet this weekend," add notes and share by link. | Look up no-kill shelters and rescues, with distances when you search by ZIP. |
 
-The database has five tables: `profiles`, `saved_pets`, `favorites`, `adoption_lists`, and `adoption_list_items`. `favorites` and `adoption_list_items` are the many-to-many links between users, lists, and dogs. The full schema and endpoint list are in our Schema and API Documentation.
+You can also favorite dogs and save your preferences to your profile, so you don't start over each visit. Browsing dogs, finding shelters and viewing a shared list need no account. Favorites, lists and profiles do.
 
-Our API routes check who's signed in, so people can only read and change their own favorites, lists, and profile. Shared lists are readable by anyone with the link.
+## Choices we made
+
+**Ages we can find, clearly labeled.** In a sample of 336 dogs from North Carolina and nearby states, only 5% had an age filled in. Shelters often mention it in the dog's description instead, so we scan for it and mark it with "~" to show it's an estimate. That raised dogs with an age to 46%. When we can't find one, we don't guess.
+
+**Sharing without sign-up.** Asking your family to make accounts just to see a list is a hurdle. A list stays private until you turn sharing on. Then anyone with the link can view it, and you can turn it off again.
+
+**Favorites you can come back to.** We save a copy of each dog you favorite. Telling you when that dog is no longer listed is still on our to-do list.
+
+## How we worked
+
+We're a team of two. We wrote down who each feature was for, planned the database and API, then built on separate branches and reviewed changes through pull requests. The project earned a perfect score.
+
+## How we used AI
+
+- **Delegated:** AI drafted API routes, tests, design changes and the age scanner. The app itself doesn't use AI to guess ages.
+- **Decided:** We chose where the dog data comes from, how estimates are labeled and when others can see a list.
+- **Checked:** Unit tests cover input validation and data helpers. Integration tests call the app's real API, including signed-out and private-list requests.
+- **Caught:** AI wrote a filter that would have hidden unavailable dogs from your favorites. An AI-assisted review flagged it and we fixed it.
+
+## What's next
+
+- Flag dogs that are no longer listed
+- Alert you when a new dog matches your filters
+- Add cats, rabbits and other animals
+- Give the site a new look each season
+
+<details>
+<summary><b>For developers: run, test and deploy Kinnect</b></summary>
+
+Our [database](libs/db/schema.ts) has five tables: profiles, saved dogs, favorites, adoption lists and the dogs on each list. The API lives in [`app/api`](app/api). The routes check who's signed in, so people can only read and change their own favorites, lists and profile. Anyone with the link can read a shared list.
 
 ## Running it locally
 
@@ -58,7 +95,6 @@ Open `.env` in your editor and fill in each value. This is how the app connects 
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase, Project Settings, API |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase, Project Settings, API |
 | `NKN_API_KEY` | nØkill Network developer page |
-| `CRON_SECRET` | Any long random string. Make one with `openssl rand -hex 32` |
 
 Use the session pooler (port 5432), not the transaction pooler (port 6543). With the transaction pooler, overlapping requests can hang. The nØkill key stays on the server, so never put it in a `NEXT_PUBLIC_` variable.
 
@@ -95,6 +131,8 @@ The integration tests also call the real nØkill API. To include the signed-in t
 ## Deploying
 
 Kinnect runs on Vercel. In the Vercel project settings, add every variable from the table above (use the same session pooler `DATABASE_URL`) for Production, Preview, and Development, then redeploy. Then add your Vercel URL under Supabase, Authentication, URL Configuration so sign in works on the live site.
+
+</details>
 
 ## Credits
 
